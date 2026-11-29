@@ -1,100 +1,98 @@
-import { Component, effect, inject, input, output, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ArticleImage } from '../../core/models/wiki.models';
-import { ImageService } from '../../core/services/image';
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white fw-semibold d-flex align-items-center justify-content-between">
+    <span><i class="bi bi-images me-2 text-primary"></i>Imágenes de la wiki</span>
+    <span class="badge text-bg-light border">{{ images().length }}</span>
+  </div>
 
-@Component({
-  selector: 'app-image-uploader',
-  imports: [FormsModule],
-  templateUrl: './image-uploader.html',
-  styleUrl: './image-uploader.css',
-})
-export class ImageUploader {
-  private readonly imageService = inject(ImageService);
-
-  readonly wikiId = input.required<number>();
-  readonly articleId = input<number | null>(null);
-  readonly initialImages = input<ArticleImage[]>([]);
-
-  readonly insertMarkdown = output<string>();
-
-  readonly images = signal<ArticleImage[]>([]);
-  readonly selectedFile = signal<File | null>(null);
-  readonly caption = signal('');
-  readonly uploading = signal(false);
-  readonly errorMessage = signal<string | null>(null);
-  readonly copiedId = signal<number | null>(null);
-
-  constructor() {
-    effect(() => {
-      this.images.set(this.initialImages());
-    });
-  }
-
-  onFileSelected(event: Event): void {
-    const inputEl = event.target as HTMLInputElement;
-    this.selectedFile.set(inputEl.files?.[0] ?? null);
-    this.errorMessage.set(null);
-  }
-
-  onUpload(fileInput: HTMLInputElement): void {
-    const file = this.selectedFile();
-    if (!file) {
-      return;
+  <div class="card-body">
+    @if (errorMessage(); as error) {
+      <div class="alert alert-danger py-2 small">{{ error }}</div>
     }
 
-    this.uploading.set(true);
-    this.errorMessage.set(null);
+    <div class="mb-2">
+      <input
+        #fileInput
+        type="file"
+        class="form-control form-control-sm"
+        accept="image/*"
+        (change)="onFileSelected($event)"
+      />
+    </div>
 
-    this.imageService
-      .upload(this.wikiId(), file, {
-        articleId: this.articleId(),
-        caption: this.caption().trim(),
-      })
-      .subscribe({
-        next: (created) => {
-          this.images.update((list) => [created, ...list]);
-          this.selectedFile.set(null);
-          this.caption.set('');
-          fileInput.value = '';
-          this.uploading.set(false);
-        },
-        error: () => {
-          this.errorMessage.set('No se pudo subir la imagen. Verifica el formato.');
-          this.uploading.set(false);
-        },
-      });
-  }
-
-  onInsert(img: ArticleImage): void {
-    this.insertMarkdown.emit(img.markdown_snippet);
-  }
-
-  async onCopy(img: ArticleImage): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(img.markdown_snippet);
-      this.copiedId.set(img.id);
-      setTimeout(() => {
-        if (this.copiedId() === img.id) {
-          this.copiedId.set(null);
+    <div class="input-group input-group-sm mb-3">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Texto alternativo / pie de foto (opcional)"
+        [ngModel]="caption()"
+        (ngModelChange)="caption.set($event)"
+      />
+      <button
+        type="button"
+        class="btn btn-wiki-primary"
+        [disabled]="!selectedFile() || uploading()"
+        (click)="onUpload(fileInput)"
+      >
+        @if (uploading()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        } @else {
+          <i class="bi bi-upload me-1"></i>Subir
         }
-      }, 1800);
-    } catch {
-      this.insertMarkdown.emit(img.markdown_snippet);
-    }
-  }
+      </button>
+    </div>
 
-  onDelete(img: ArticleImage): void {
-    if (!confirm('¿Eliminar esta imagen de la wiki?')) {
-      return;
-    }
-    this.imageService.delete(img.id).subscribe({
-      next: () => {
-        this.images.update((list) => list.filter((item) => item.id !== img.id));
-      },
-      error: () => {
-        this.errorMessage.set('No se pudo eliminar la imagen.');
-      },
-    });
-  }
-}
+    <div class="image-gallery">
+      @for (img of images(); track img.id) {
+        <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2 bg-light-subtle">
+          <img
+            [src]="img.image"
+            [alt]="img.caption || 'Imagen de artículo'"
+            class="gallery-thumb rounded border"
+          />
+
+          <div class="min-w-0 flex-grow-1">
+            <div class="small fw-medium text-truncate">
+              {{ img.caption || 'Sin título' }}
+            </div>
+            <code class="d-block small text-muted text-truncate">{{ img.markdown_snippet }}</code>
+          </div>
+
+          <div class="btn-group btn-group-sm flex-shrink-0">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              title="Insertar en el editor"
+              (click)="onInsert(img)"
+            >
+              <i class="bi bi-plus-square"></i>
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              title="Copiar Markdown"
+              (click)="onCopy(img)"
+            >
+              @if (copiedId() === img.id) {
+                <i class="bi bi-check2 text-success"></i>
+              } @else {
+                <i class="bi bi-clipboard"></i>
+              }
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-danger"
+              title="Eliminar imagen"
+              (click)="onDelete(img)"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="small text-muted text-center mb-0 py-2">
+          Aún no hay imágenes subidas en esta wiki.
+        </p>
+      }
+    </div>
+  </div>
+</div>
