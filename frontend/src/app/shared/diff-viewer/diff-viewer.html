@@ -1,0 +1,31 @@
+<div class="diff-container border rounded overflow-hidden">
+  <div class="diff-header d-flex justify-content-between align-items-center px-3 py-2 border-bottom small">
+    <span class="fw-semibold">
+      <i class="bi bi-file-diff me-1"></i>Diferencias en Markdown
+    </span>
+    <div class="d-flex gap-2 font-monospace">
+      <span class="badge text-bg-success">+{{ additionsCount() }}</span>
+      <span class="badge text-bg-danger">-{{ deletionsCount() }}</span>
+    </div>
+  </div>
+
+  @if (diff().length > 0) {
+    <div class="diff-body font-monospace">
+      @for (line of diff(); track $index) {
+        <div
+          class="diff-line px-3 py-1"
+          [class.diff-meta]="line.type === 'meta'"
+          [class.diff-add]="line.type === 'add'"
+          [class.diff-remove]="line.type === 'remove'"
+          [class.diff-context]="line.type === 'context'"
+        >
+          <span class="diff-text">{{ line.text || ' ' }}</span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="p-4 text-center text-muted small">
+      {{ emptyMessage() }}
+    </div>
+  }
+</div>

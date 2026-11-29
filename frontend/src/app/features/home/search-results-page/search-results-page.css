@@ -1,0 +1,8 @@
+.result-card {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.result-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0.35rem 0.75rem rgba(0, 0, 0, 0.08) !important;
+}

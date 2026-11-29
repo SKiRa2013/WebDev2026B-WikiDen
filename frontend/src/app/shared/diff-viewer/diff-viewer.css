@@ -1,0 +1,45 @@
+.diff-container {
+  background-color: #ffffff;
+  color: #212529;
+}
+
+.diff-header {
+  background-color: #f8f9fa;
+}
+
+.diff-body {
+  max-height: 520px;
+  overflow: auto;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.diff-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-left: 3px solid transparent;
+}
+
+.diff-meta {
+  background-color: #eef4ff;
+  color: #1d4ed8;
+  border-left-color: #3b82f6;
+  font-weight: 600;
+}
+
+.diff-add {
+  background-color: #e6ffec;
+  color: #116329;
+  border-left-color: #2da44e;
+}
+
+.diff-remove {
+  background-color: #ffebe9;
+  color: #82071e;
+  border-left-color: #cf222e;
+}
+
+.diff-context {
+  background-color: #ffffff;
+  color: #495057;
+}

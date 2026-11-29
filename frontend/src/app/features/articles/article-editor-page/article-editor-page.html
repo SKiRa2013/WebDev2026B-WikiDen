@@ -1,0 +1,113 @@
+@if (forbidden()) {
+  <div class="alert alert-warning">
+    <i class="bi bi-shield-exclamation me-2"></i>
+    Solo el dueño de esta wiki puede editar artículos directamente.
+    @if (article(); as art) {
+      <a
+        [routerLink]="['/wikis', wiki().slug, 'articles', art.id, 'propose']"
+        class="alert-link ms-1"
+      >
+        Envía una sugerencia de cambio (PR) aquí.
+      </a>
+    }
+  </div>
+} @else {
+  <div class="row g-4">
+    <!-- Editor Markdown -->
+    <div class="col-xl-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <h2 class="h4 mb-3">
+            @if (isEditMode()) {
+              <i class="bi bi-pencil-square me-2 text-primary"></i>Editar artículo
+            } @else {
+              <i class="bi bi-file-earmark-plus me-2 text-primary"></i>Nuevo artículo
+            }
+          </h2>
+
+          @if (errorMessage(); as error) {
+            <div class="alert alert-danger py-2 small">{{ error }}</div>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+            <div class="mb-3">
+              <label for="art-title" class="form-label fw-medium">Título</label>
+              <input
+                id="art-title"
+                type="text"
+                class="form-control"
+                formControlName="title"
+                placeholder="Ej: Instalación y configuración inicial"
+                [class.is-invalid]="form.controls.title.invalid && form.controls.title.touched"
+              />
+              <div class="invalid-feedback">El título es obligatorio.</div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="art-content" class="form-label fw-medium mb-0">
+                  Contenido (Markdown)
+                </label>
+                <small class="text-muted">Soporta encabezados, tablas, código e imágenes</small>
+              </div>
+              <textarea
+                #contentArea
+                id="art-content"
+                rows="15"
+                class="form-control font-monospace editor-textarea"
+                formControlName="content"
+                placeholder="# Título&#10;&#10;Escribe el contenido en Markdown..."
+                [class.is-invalid]="form.controls.content.invalid && form.controls.content.touched"
+              ></textarea>
+              <div class="invalid-feedback">El contenido no puede estar vacío.</div>
+            </div>
+
+            <div class="form-check mb-4">
+              <input
+                id="art-is-home"
+                type="checkbox"
+                class="form-check-input"
+                formControlName="is_home"
+              />
+              <label for="art-is-home" class="form-check-label">
+                Mostrar este artículo como portada de la wiki
+              </label>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-wiki-primary" [disabled]="saving()">
+                @if (saving()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>Guardando...
+                } @else {
+                  <i class="bi bi-save me-1"></i>
+                  {{ isEditMode() ? 'Guardar cambios' : 'Publicar artículo' }}
+                }
+              </button>
+
+              <a
+                [routerLink]="
+                  isEditMode()
+                    ? ['/wikis', wiki().slug, 'articles', article()!.id]
+                    : ['/wikis', wiki().slug]
+                "
+                class="btn btn-outline-secondary"
+              >
+                Cancelar
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de imágenes -->
+    <div class="col-xl-4">
+      <app-image-uploader
+        [wikiId]="wiki().id"
+        [articleId]="article()?.id ?? null"
+        [initialImages]="images()"
+        (insertMarkdown)="onInsertMarkdown($event)"
+      />
+    </div>
+  </div>
+}

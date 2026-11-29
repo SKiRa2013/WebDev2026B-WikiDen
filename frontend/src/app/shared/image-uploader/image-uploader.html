@@ -1,0 +1,98 @@
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white fw-semibold d-flex align-items-center justify-content-between">
+    <span><i class="bi bi-images me-2 text-primary"></i>Imágenes de la wiki</span>
+    <span class="badge text-bg-light border">{{ images().length }}</span>
+  </div>
+
+  <div class="card-body">
+    @if (errorMessage(); as error) {
+      <div class="alert alert-danger py-2 small">{{ error }}</div>
+    }
+
+    <div class="mb-2">
+      <input
+        #fileInput
+        type="file"
+        class="form-control form-control-sm"
+        accept="image/*"
+        (change)="onFileSelected($event)"
+      />
+    </div>
+
+    <div class="input-group input-group-sm mb-3">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Texto alternativo / pie de foto (opcional)"
+        [ngModel]="caption()"
+        (ngModelChange)="caption.set($event)"
+      />
+      <button
+        type="button"
+        class="btn btn-wiki-primary"
+        [disabled]="!selectedFile() || uploading()"
+        (click)="onUpload(fileInput)"
+      >
+        @if (uploading()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        } @else {
+          <i class="bi bi-upload me-1"></i>Subir
+        }
+      </button>
+    </div>
+
+    <div class="image-gallery">
+      @for (img of images(); track img.id) {
+        <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2 bg-light-subtle">
+          <img
+            [src]="img.image"
+            [alt]="img.caption || 'Imagen de artículo'"
+            class="gallery-thumb rounded border"
+          />
+
+          <div class="min-w-0 flex-grow-1">
+            <div class="small fw-medium text-truncate">
+              {{ img.caption || 'Sin título' }}
+            </div>
+            <code class="d-block small text-muted text-truncate">{{ img.markdown_snippet }}</code>
+          </div>
+
+          <div class="btn-group btn-group-sm flex-shrink-0">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              title="Insertar en el editor"
+              (click)="onInsert(img)"
+            >
+              <i class="bi bi-plus-square"></i>
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              title="Copiar Markdown"
+              (click)="onCopy(img)"
+            >
+              @if (copiedId() === img.id) {
+                <i class="bi bi-check2 text-success"></i>
+              } @else {
+                <i class="bi bi-clipboard"></i>
+              }
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-danger"
+              title="Eliminar imagen"
+              (click)="onDelete(img)"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="small text-muted text-center mb-0 py-2">
+          Aún no hay imágenes subidas en esta wiki.
+        </p>
+      }
+    </div>
+  </div>
+</div>
