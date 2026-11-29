@@ -1,0 +1,10 @@
+.proposal-detail-surface {
+  background-color: rgba(128, 128, 128, 0.04);
+  border-color: rgba(128, 128, 128, 0.2) !important;
+}
+
+.preview-box {
+  background-color: var(--wiki-bg);
+  color: var(--wiki-text);
+  border-color: rgba(128, 128, 128, 0.25) !important;
+}

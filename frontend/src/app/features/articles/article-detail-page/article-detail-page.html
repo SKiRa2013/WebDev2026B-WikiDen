@@ -1,0 +1,71 @@
+@if (activeArticle(); as art) {
+  <article class="article-surface p-4 rounded border shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-4 border-bottom">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h2 class="h3 mb-0">{{ art.title }}</h2>
+          @if (art.is_home) {
+            <span class="badge badge-wiki-secondary">Portada</span>
+          }
+        </div>
+        <div class="small opacity-75">
+          @if (art.author_username) {
+            <span>Por {{ art.author_username }} · </span>
+          }
+          <span>Actualizado {{ art.updated_at | date: 'medium' }}</span>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        @if (canPropose()) {
+          <a
+            [routerLink]="['/wikis', wiki().slug, 'articles', art.id, 'propose']"
+            class="btn btn-wiki-outline btn-sm"
+          >
+            <i class="bi bi-git me-1"></i>Sugerir cambios (PR)
+          </a>
+        }
+
+        @if (canManage()) {
+          <a
+            [routerLink]="['/wikis', wiki().slug, 'articles', art.id, 'edit']"
+            class="btn btn-wiki-primary btn-sm"
+          >
+            <i class="bi bi-pencil-square me-1"></i>Editar
+          </a>
+          <button
+            type="button"
+            class="btn btn-outline-danger btn-sm"
+            [disabled]="deleting()"
+            (click)="onDelete()"
+          >
+            <i class="bi bi-trash"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- HTML ya sanitizado con nh3 en Django -->
+    <div class="markdown-body" [innerHTML]="art.rendered_html"></div>
+  </article>
+} @else {
+  <div class="article-surface p-5 rounded border text-center">
+    <i class="bi bi-file-earmark-plus fs-1 opacity-50"></i>
+    <h2 class="h5 mt-3">Esta wiki aún no tiene artículos</h2>
+    <p class="small opacity-75 mb-3">
+      @if (canManage()) {
+        Crea el primer artículo y márcalo como portada para dar la bienvenida a los lectores.
+      } @else {
+        El dueño todavía no ha publicado contenido en esta wiki.
+      }
+    </p>
+    @if (canManage()) {
+      <a
+        [routerLink]="['/wikis', wiki().slug, 'articles', 'new']"
+        class="btn btn-wiki-primary btn-sm"
+      >
+        <i class="bi bi-plus-circle me-1"></i>Crear primer artículo
+      </a>
+    }
+  </div>
+}

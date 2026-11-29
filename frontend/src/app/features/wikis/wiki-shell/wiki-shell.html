@@ -1,0 +1,154 @@
+@if (wiki(); as w) {
+  <div class="wiki-themed pb-5">
+    <!-- Banner personalizado -->
+    <header
+      class="wiki-banner position-relative text-white"
+      [style.background-color]="w.primary_color"
+      [style.background-image]="w.banner ? 'url(' + w.banner + ')' : null"
+    >
+      <div class="wiki-banner-overlay h-100 d-flex align-items-end">
+        <div class="container py-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+              @if (w.logo) {
+                <img
+                  [src]="w.logo"
+                  [alt]="w.title"
+                  class="wiki-header-logo rounded shadow-sm bg-white"
+                />
+              } @else {
+                <div
+                  class="wiki-header-logo rounded shadow-sm d-flex align-items-center justify-content-center fw-bold fs-3"
+                  [style.background-color]="w.secondary_color"
+                >
+                  {{ w.title.charAt(0).toUpperCase() }}
+                </div>
+              }
+
+              <div>
+                <h1 class="h2 mb-1 fw-bold text-white">{{ w.title }}</h1>
+                <p class="mb-0 text-white-50 small">
+                  {{ w.description || 'Wiki colaborativa' }} · por {{ w.owner_username }}
+                </p>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <a
+                [routerLink]="['/wikis', w.slug, 'proposals']"
+                class="btn btn-light btn-sm shadow-sm"
+              >
+                <i class="bi bi-git me-1"></i>Pull Requests
+                @if (w.pending_proposals_count > 0) {
+                  <span class="badge text-bg-warning ms-1">{{ w.pending_proposals_count }}</span>
+                }
+              </a>
+
+              @if (canManage()) {
+                <a
+                  [routerLink]="['/wikis', w.slug, 'articles', 'new']"
+                  class="btn btn-light btn-sm shadow-sm"
+                >
+                  <i class="bi bi-file-earmark-plus me-1"></i>Nuevo artículo
+                </a>
+                <a
+                  [routerLink]="['/wikis', w.slug, 'settings']"
+                  class="btn btn-outline-light btn-sm"
+                >
+                  <i class="bi bi-palette me-1"></i>Apariencia
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Layout principal: barra lateral + contenido -->
+    <div class="container pt-4">
+      <div class="row g-4">
+        <aside class="col-lg-3">
+          <div class="wiki-sidebar-card p-3 rounded border shadow-sm">
+            <form class="mb-3" (ngSubmit)="onSearchInWiki()">
+              <div class="input-group input-group-sm">
+                <input
+                  type="search"
+                  class="form-control"
+                  placeholder="Buscar en esta wiki..."
+                  name="wikiQuery"
+                  [ngModel]="localSearch()"
+                  (ngModelChange)="localSearch.set($event)"
+                />
+                <button type="submit" class="btn btn-wiki-primary" aria-label="Buscar en wiki">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </form>
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-uppercase small fw-semibold opacity-75">Artículos</span>
+              <span class="badge badge-wiki-secondary">{{ articles().length }}</span>
+            </div>
+
+            <nav class="nav flex-column nav-pills gap-1">
+              <a
+                class="nav-link py-1 px-2 small"
+                [routerLink]="['/wikis', w.slug]"
+                routerLinkActive="wiki-nav-active"
+                [routerLinkActiveOptions]="{ exact: true }"
+              >
+                <i class="bi bi-house-door me-1"></i>Portada
+              </a>
+
+              @for (art of articles(); track art.id) {
+                <a
+                  class="nav-link py-1 px-2 small text-truncate"
+                  [routerLink]="['/wikis', w.slug, 'articles', art.id]"
+                  routerLinkActive="wiki-nav-active"
+                >
+                  <i
+                    class="bi me-1"
+                    [class.bi-star-fill]="art.is_home"
+                    [class.bi-file-text]="!art.is_home"
+                  ></i>
+                  {{ art.title }}
+                </a>
+              } @empty {
+                <span class="small opacity-75 px-2 py-1">Sin artículos aún.</span>
+              }
+            </nav>
+
+            <hr class="my-3 opacity-25" />
+
+            <nav class="nav flex-column gap-1">
+              <a
+                class="nav-link py-1 px-2 small d-flex justify-content-between align-items-center"
+                [routerLink]="['/wikis', w.slug, 'proposals']"
+                routerLinkActive="wiki-nav-active"
+              >
+                <span><i class="bi bi-git me-1"></i>Sugerencias (PR)</span>
+                @if (w.pending_proposals_count > 0) {
+                  <span class="badge text-bg-warning">{{ w.pending_proposals_count }}</span>
+                }
+              </a>
+
+              @if (canManage()) {
+                <a
+                  class="nav-link py-1 px-2 small"
+                  [routerLink]="['/wikis', w.slug, 'settings']"
+                  routerLinkActive="wiki-nav-active"
+                >
+                  <i class="bi bi-sliders me-1"></i>Configurar wiki
+                </a>
+              }
+            </nav>
+          </div>
+        </aside>
+
+        <section class="col-lg-9">
+          <router-outlet />
+        </section>
+      </div>
+    </div>
+  </div>
+}

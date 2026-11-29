@@ -1,0 +1,22 @@
+.wiki-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wiki-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.wiki-card-header {
+  height: 92px;
+  background-size: cover;
+  background-position: center;
+}
+
+.wiki-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  flex-shrink: 0;
+  font-size: 1.15rem;
+}

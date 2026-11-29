@@ -1,0 +1,112 @@
+<div class="container py-4">
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <h1 class="h4 mb-3">
+        <i class="bi bi-search me-2 text-primary"></i>Buscador
+      </h1>
+
+      <form class="row g-2 align-items-center" (ngSubmit)="onSubmit()">
+        <div class="col">
+          <input
+            type="search"
+            class="form-control"
+            placeholder="Escribe una palabra clave para buscar wikis o artículos..."
+            name="q"
+            [ngModel]="queryInput()"
+            (ngModelChange)="queryInput.set($event)"
+          />
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i>Buscar
+          </button>
+        </div>
+      </form>
+
+      @if (wiki(); as wikiSlug) {
+        <div class="mt-2 d-flex align-items-center gap-2 small">
+          <span class="badge text-bg-secondary">
+            Filtrado por wiki: {{ wikiSlug }}
+          </span>
+          <button
+            type="button"
+            class="btn btn-link btn-sm p-0 text-decoration-none"
+            (click)="clearWikiFilter()"
+          >
+            Buscar en todas las wikis
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (!results().query) {
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-lightbulb fs-1"></i>
+      <p class="mt-2 mb-0">Ingresa un término para buscar en títulos, descripciones y artículos.</p>
+    </div>
+  } @else {
+    <p class="text-muted small mb-4">
+      Resultados para <strong>"{{ results().query }}"</strong>:
+      {{ results().wikis.length }} wiki(s) y {{ results().articles.length }} artículo(s).
+    </p>
+
+    <div class="row g-4">
+      <!-- Wikis -->
+      <div class="col-lg-5">
+        <h2 class="h5 mb-3">
+          <i class="bi bi-journals me-2 text-primary"></i>Wikis ({{ results().wikis.length }})
+        </h2>
+
+        @for (w of results().wikis; track w.id) {
+          <a
+            [routerLink]="['/wikis', w.slug]"
+            class="card mb-3 text-decoration-none text-reset shadow-sm border-0 result-card"
+          >
+            <div
+              class="card-body border-start border-4"
+              [style.border-left-color]="w.primary_color + ' !important'"
+            >
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <h3 class="h6 mb-1">{{ w.title }}</h3>
+                <span class="badge text-bg-light border">{{ w.articles_count }} art.</span>
+              </div>
+              <p class="small text-muted mb-1">{{ w.description || 'Sin descripción.' }}</p>
+              <small class="text-muted">por {{ w.owner_username }}</small>
+            </div>
+          </a>
+        } @empty {
+          <div class="alert alert-light border small text-muted">
+            No se encontraron wikis que coincidan.
+          </div>
+        }
+      </div>
+
+      <!-- Artículos -->
+      <div class="col-lg-7">
+        <h2 class="h5 mb-3">
+          <i class="bi bi-file-earmark-text me-2 text-primary"></i>Artículos ({{ results().articles.length }})
+        </h2>
+
+        @for (article of results().articles; track article.id) {
+          <a
+            [routerLink]="['/wikis', article.wiki_slug, 'articles', article.id]"
+            class="card mb-3 text-decoration-none text-reset shadow-sm border-0 result-card"
+          >
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <h3 class="h6 mb-0 text-primary">{{ article.title }}</h3>
+                <span class="badge text-bg-light border">{{ article.wiki_title }}</span>
+              </div>
+              <p class="small text-muted mb-0">{{ snippet(article.content) }}</p>
+            </div>
+          </a>
+        } @empty {
+          <div class="alert alert-light border small text-muted">
+            No se encontraron artículos que coincidan.
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

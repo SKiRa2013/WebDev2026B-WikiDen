@@ -1,0 +1,90 @@
+<div class="proposals-surface p-4 rounded border shadow-sm">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="h4 mb-1">
+        <i class="bi bi-git me-2"></i>Pull Requests de {{ wiki().title }}
+      </h2>
+      <p class="small opacity-75 mb-0">
+        Historial de sugerencias enviadas por la comunidad.
+      </p>
+    </div>
+
+    <!-- Filtros conectados a wikiProposalsResolver -->
+    <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar por estado">
+      <a
+        [routerLink]="['/wikis', wiki().slug, 'proposals']"
+        class="btn"
+        [class.btn-wiki-primary]="activeStatus() === ''"
+        [class.btn-outline-secondary]="activeStatus() !== ''"
+      >
+        Todas
+      </a>
+      <a
+        [routerLink]="['/wikis', wiki().slug, 'proposals']"
+        [queryParams]="{ status: 'pending' }"
+        class="btn"
+        [class.btn-wiki-primary]="activeStatus() === 'pending'"
+        [class.btn-outline-secondary]="activeStatus() !== 'pending'"
+      >
+        Pendientes
+      </a>
+      <a
+        [routerLink]="['/wikis', wiki().slug, 'proposals']"
+        [queryParams]="{ status: 'approved' }"
+        class="btn"
+        [class.btn-wiki-primary]="activeStatus() === 'approved'"
+        [class.btn-outline-secondary]="activeStatus() !== 'approved'"
+      >
+        Aprobadas
+      </a>
+      <a
+        [routerLink]="['/wikis', wiki().slug, 'proposals']"
+        [queryParams]="{ status: 'rejected' }"
+        class="btn"
+        [class.btn-wiki-primary]="activeStatus() === 'rejected'"
+        [class.btn-outline-secondary]="activeStatus() !== 'rejected'"
+      >
+        Rechazadas
+      </a>
+    </div>
+  </div>
+
+  <div class="list-group">
+    @for (pr of proposals(); track pr.id) {
+      <a
+        [routerLink]="['/wikis', wiki().slug, 'proposals', pr.id]"
+        class="list-group-item list-group-item-action py-3"
+      >
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge" [class]="statusBadgeClass(pr.status)">
+              {{ statusLabel(pr.status) }}
+            </span>
+            <span class="fw-semibold">#{{ pr.id }} — {{ pr.summary }}</span>
+          </div>
+          <small class="text-muted">{{ pr.created_at | date: 'medium' }}</small>
+        </div>
+
+        <div class="d-flex flex-wrap gap-3 small text-muted mt-1">
+          <span>
+            <i class="bi bi-file-earmark-text me-1"></i>Artículo:
+            <strong>{{ pr.article_title }}</strong>
+          </span>
+          <span>
+            <i class="bi bi-person me-1"></i>Por: <strong>{{ pr.contributor_label }}</strong>
+          </span>
+          @if (pr.reviewed_by_username) {
+            <span>
+              <i class="bi bi-check2-circle me-1"></i>Revisado por {{ pr.reviewed_by_username }}
+            </span>
+          }
+        </div>
+      </a>
+    } @empty {
+      <div class="text-center py-5 text-muted border rounded bg-white">
+        <i class="bi bi-inbox fs-1"></i>
+        <p class="mt-2 mb-0">No hay Pull Requests en esta categoría.</p>
+      </div>
+    }
+  </div>
+</div>
