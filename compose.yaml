@@ -30,7 +30,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./backend:/app
+      - media_data:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -44,9 +44,11 @@ services:
     restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-4200}:80"
+    volumes:
+      - media_data:/media:ro
     depends_on:
       - web
 
 volumes:
   postgres_data:
-  
+  media_data:
